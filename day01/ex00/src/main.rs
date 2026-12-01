@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs::File, hash::Hash};
+use std::{collections::HashMap, fs::File};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().count() != 2 {
@@ -28,7 +28,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .or_insert(1);
     }
     let mut sorted: Vec<_> = repetition_map.into_iter().collect();
-    sorted.sort_by(|a, b| a.1.cmp(&b.1));
+    sorted.sort_by(|a, b| b.1.cmp(&a.1));
     let res: i64 = sorted
         .drain(0..3)
         .map(|(id, count)| {
