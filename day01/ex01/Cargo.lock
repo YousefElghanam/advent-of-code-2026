@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "advent"
+name = "ex01"
 version = "0.1.0"

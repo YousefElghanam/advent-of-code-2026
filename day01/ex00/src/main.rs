@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs::File};
+use std::fs::File;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().count() != 2 {
@@ -11,31 +11,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .collect();
     println!("opening file {file_name}...");
     let file = File::open(file_name).expect("couldn't open input file. check permissions");
-    let file_as_str = std::io::read_to_string(file).expect("couldn't read input file.");
-    let nums: Vec<i64> = file_as_str
-        .split("\n")
-        .filter(|line| !line.is_empty())
-        .map(|line| line.parse().unwrap())
-        .collect();
-    if nums.len() < 3 {
-        panic!("not enough numbers found. at least 3 needed");
+    let prog = std::io::read_to_string(file).expect("couldn't read input file.");
+    let pattern = "roygbvroygbv";
+    let mut robot_pos = 0;
+    let mut distance = 0;
+    for c in prog
+        .chars()
+        .filter(|c| pattern.contains(c.to_string().as_str()))
+    {
+        let fixed_pattern = pattern.get(robot_pos..(robot_pos + 6)).unwrap();
+        let mut d = fixed_pattern
+            .find(c)
+            .expect("unexpected instruction in progoram");
+        if d == 0 {
+            d = 6;
+        }
+        distance += d;
+        robot_pos = pattern.find(c).unwrap();
+        println!("traveled: ({d}), to find color: {c}");
     }
-    let mut repetition_map: HashMap<i64, usize> = HashMap::new();
-    for num in nums {
-        repetition_map
-            .entry(num)
-            .and_modify(|count| *count += 1)
-            .or_insert(1);
-    }
-    let mut sorted: Vec<_> = repetition_map.into_iter().collect();
-    sorted.sort_by(|a, b| b.1.cmp(&a.1));
-    let res: i64 = sorted
-        .drain(0..3)
-        .map(|(id, count)| {
-            println!("id: {id} count: {count}");
-            id
-        })
-        .product();
-    println!("res is: {res}");
+    println!("distance: {distance}");
     Ok(())
 }
